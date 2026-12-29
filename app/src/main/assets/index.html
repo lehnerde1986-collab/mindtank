@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mind Tank</title>
+<meta name="theme-color" content="#0d0d0d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f2e8,#0d0d0d);--ink:light-dark(#0d0d0d,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e3ddcf,#262626);--card:light-dark(#ece7db,#181818);--inv:light-dark(#f6f2e8,#0d0d0d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:640px;margin:0 auto;padding:env(safe-area-inset-top) 18px 190px}
+header{display:flex;align-items:center;gap:10px;padding:14px 0 8px;position:sticky;top:0;background:var(--bg);z-index:5}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;letter-spacing:-.01em}
+.logo img{width:30px;height:30px;border-radius:8px}
+.back{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin-left:-10px}
+.back[hidden]{display:none}
+header .sp{flex:1}
+.icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+h1{font-size:clamp(24px,6vw,30px);line-height:1.1;margin:10px 0 2px;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 16px;font-size:14px}
+.search{display:none;margin:0 0 14px}.search.on{display:block}
+.search input{width:100%;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.tanks{display:grid;gap:8px}
+.tank{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--card);text-align:left;width:100%}
+.tank .gl{width:28px;height:32px;flex:none;color:var(--mut)}
+.tank b{display:block;font-size:15.5px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.tank small{color:var(--mut);font-size:13px}
+.tank .n{margin-left:auto;font-weight:600;font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}
+.addT{display:flex;gap:8px;margin-top:10px}
+.addT input{flex:1;height:46px;border-radius:16px;border:1.5px dashed var(--line);background:transparent;padding:0 14px;font-size:16px}
+.btn{height:46px;padding:0 16px;border-radius:14px;background:var(--ink);color:var(--inv);font-weight:600;white-space:nowrap}
+.btn.g{background:var(--card);color:var(--ink)}
+.sec{font-size:13px;color:var(--mut);margin:24px 0 8px;font-weight:600}
+.hint{font-size:13.5px;color:var(--mut);background:var(--card);border-radius:14px;padding:12px 14px;margin:14px 0 0}
+.hint b{color:var(--ink);font-weight:600}
+.idea{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;width:100%;text-align:left;display:block}
+.idea .t{font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.idea .b{color:var(--mut);font-size:13.5px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.idea .m{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut);margin-top:8px}
+.ic{position:relative}.ic .idea{padding-right:54px}
+.chk{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mut);border:1.5px solid var(--line)}
+.chk:active{background:var(--ink);color:var(--inv)}
+.arch{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:14px;color:var(--mut);font-size:14px;margin-top:18px;border:1px solid var(--line)}
+.arch b{color:var(--ink);font-weight:600}
+.toast button{margin-left:12px;color:inherit;text-decoration:underline;font-weight:600}
+.idea .m{flex-wrap:wrap;row-gap:4px}.tag{flex:none;border:1px solid var(--line);border-radius:99px;padding:1px 9px;white-space:nowrap}
+.busy::after{content:"";width:10px;height:10px;border:2px solid var(--mut);border-top-color:transparent;border-radius:50%;display:inline-block;animation:sp .8s linear infinite;margin-left:4px;vertical-align:-1px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 32%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:10}
+.target{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);height:32px;padding:0 14px;border-radius:99px;background:var(--card)}
+.target b{color:var(--ink);font-weight:600;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mic{width:80px;height:80px;border-radius:50%;background:var(--ink);color:var(--inv);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:transform .15s}
+.mic:active{transform:scale(.95)}
+.row{display:flex;align-items:center;gap:18px}
+.mini{width:46px;height:46px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.rec{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column;padding:calc(22px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+.rec.on{display:flex}
+.rec .lbl{font-size:14px;color:var(--mut);font-weight:600;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ink);animation:pl 1.2s ease-in-out infinite}
+@keyframes pl{50%{opacity:.2}}
+.live{flex:1;overflow:auto;font-size:clamp(19px,5vw,23px);line-height:1.4;margin:18px 0;overflow-wrap:anywhere}
+.live i{color:var(--mut);font-style:normal}
+.rec textarea{flex:1;margin:18px 0;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;font-size:16px;resize:none}
+.rec .acts{display:flex;gap:10px}
+.rec .acts .btn{flex:1;height:58px;font-size:16px;border-radius:18px}
+.rec .say{font-size:13.5px;color:var(--mut);margin-top:6px}
+.sheet{position:fixed;inset:0;z-index:40;display:none;background:rgba(0,0,0,.45);align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
+.panel h2{font-size:19px;margin:0 0 12px;letter-spacing:-.02em}
+.panel label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin:14px 0 6px}
+.panel input:not([type=checkbox]),.panel textarea,.panel select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 13px;font-size:16px}
+.panel textarea{min-height:120px;resize:vertical}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:12px;font-size:15px}
+.opt.sel{background:var(--card);font-weight:600}
+.pa{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pa .btn{flex:1 1 40%;height:46px;font-size:14.5px}
+.rv .rt{font-size:20px;line-height:1.25;margin:0 0 8px;overflow-wrap:anywhere}
+.rv .rm{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--mut);margin-bottom:14px}
+.rv p{margin:0 0 10px;font-size:15.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.rl{margin:4px 0 0;padding:0;list-style:none}
+.rl li{position:relative;padding:9px 0 9px 20px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
+.rl li:first-child{border-top:0}
+.rl li::before{content:"";position:absolute;left:3px;top:18px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.od{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+.od summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-size:13px;color:var(--mut);font-weight:600;min-height:36px}
+.od summary::-webkit-details-marker{display:none}
+.arw{width:24px;height:24px;border-radius:7px;background:var(--card);display:grid;place-items:center;flex:none;transition:transform .2s;color:var(--ink)}
+.od[open] .arw{transform:rotate(180deg)}
+.od .raw{margin-top:8px}
+.panel textarea.grow{min-height:0;resize:none;overflow:hidden;line-height:1.45}
+.raw{font-size:13.5px;color:var(--mut);background:var(--card);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sw>span{flex:1 1 55%}.sw>small{flex:0 1 45%;text-align:right;margin:0}.sw small.sub{margin:0}
+.sw input{width:24px;height:24px;flex:none;accent-color:var(--ink)}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-160%);background:var(--ink);color:var(--inv);padding:10px 16px;border-radius:12px;font-weight:500;font-size:14px;z-index:60;transition:transform .25s;max-width:90vw;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <button class="back" id="back" hidden aria-label="Zurück"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="logo"><img src="icon-192.png" alt=""><span>Mind Tank</span></div>
+  <span class="sp"></span>
+  <button class="icon" id="searchBtn" aria-label="Suchen"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+  <button class="icon" id="setBtn" aria-label="Einstellungen"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+</header>
+<div class="search" id="searchWrap"><input id="q" type="search" placeholder="Ideen durchsuchen …"></div>
+<main id="main"></main>
+</div>
+
+<div class="dock">
+  <button class="target" id="target"><span>Ziel:</span><b id="targetName">Automatisch</b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div class="row">
+    <button class="mini" id="typeBtn" aria-label="Idee tippen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg></button>
+    <button class="mic" id="mic" aria-label="Idee einsprechen"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+    <span style="width:46px"></span>
+  </div>
+</div>
+
+<div class="rec" id="rec">
+  <div class="lbl" id="recLbl"><span class="dot"></span> Ich höre zu …</div>
+  <div class="say">Tipp: Sag zuerst den Tank, z. B. „Albwerker: …“ oder „neuer Tank Garten“.</div>
+  <div class="live" id="live"></div>
+  <textarea id="typed" placeholder="Idee eintippen – oder das Mikrofon deiner Tastatur nutzen …" hidden></textarea>
+  <div class="acts"><button class="btn g" id="recCancel">Verwerfen</button><button class="btn" id="recDone">Speichern</button></div>
+</div>
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+/* Android-Hülle: Spracherkennung und Sprachausgabe kommen vom Handy */
+if(window.Android){
+  class NativeSR{constructor(){this.lang='de-DE';this.continuous=true;this.interimResults=true;NativeSR.cur=this}
+    start(){NativeSR.cur=this;Android.srStart(this.lang)} stop(){Android.srStop()} abort(){Android.srStop()}}
+  window.SpeechRecognition=NativeSR;window.webkitSpeechRecognition=NativeSR;
+  window.__sr=(type,text)=>{const r=NativeSR.cur;if(!r)return;
+    if(type==='partial'||type==='final'){const res=[Object.assign([{transcript:text}],{isFinal:type==='final'})];r.onresult&&r.onresult({resultIndex:0,results:res})}
+    else if(type==='error'){r.onerror&&r.onerror({error:text})}
+    else if(type==='end'){r.onend&&r.onend()}};
+}
+</script>
+<script>
+{
+const VERSION='1.1-gh';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uidGen=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const LS='mindtank.v1';
+const S={tanks:[],ideas:[],view:'home',tank:null,target:'auto',q:'',speak:true,key:''};
+
+/* ---------- Speicher (lokal auf dem Handy) ---------- */
+try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){S.tanks=d.tanks||[];S.ideas=d.ideas||[];if(d.speak===false)S.speak=false;S.key=d.key||''}}catch(e){}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({tanks:S.tanks,ideas:S.ideas,speak:S.speak,key:S.key}))}catch(e){toast('Speichern fehlgeschlagen – Speicher voll?')}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+function put(kind,obj){const arr=S[kind];const i=arr.findIndex(x=>x.id===obj.id);if(i<0)arr.push(obj);else arr[i]=obj;saveLocal();render()}
+function del(kind,id){S[kind]=S[kind].filter(x=>x.id!==id);saveLocal();render()}
+
+/* ---------- Ansicht ---------- */
+const tankName=id=>id?(S.tanks.find(t=>t.id===id)?.name||'Eingang'):'Eingang';
+const active=()=>S.ideas.filter(x=>!x.done);
+const count=id=>active().filter(x=>(x.tank||null)===id).length;
+const DAY=864e5,KEEP=60;
+const daysLeft=x=>Math.max(0,Math.ceil((x.doneAt+KEEP*DAY-Date.now())/DAY));
+function purge(){const old=S.ideas.filter(x=>x.done&&x.doneAt&&Date.now()-x.doneAt>KEEP*DAY);old.forEach(x=>del('ideas',x.id))}
+const fmt=ts=>{const d=new Date(ts),n=new Date();return d.toDateString()===n.toDateString()?'heute '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('de-DE',{day:'numeric',month:'short'})};
+const glyph=n=>{const h=Math.min(1,n/12)*26;return `<svg class="gl" viewBox="0 0 42 48" aria-hidden="true"><rect x="3" y="5" width="36" height="40" rx="9" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="8" y="${40-h}" width="26" height="${h}" rx="4" fill="currentColor" opacity="${n?1:0}"/><path d="M14 5V2h14v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>`};
+function ideaCard(x,showTank){
+  const body=x.items?.length?x.items.map(i=>'• '+i).join('  '):x.body;
+  return `<div class="ic"><button class="idea" data-idea="${esc(x.id)}"><div class="t">${esc(x.title||'Idee')}</div>${body?`<div class="b">${esc(body)}</div>`:''}<div class="m">${showTank?`<span class="tag">${esc(tankName(x.tank))}</span>`:''}<span>${x.done?'erledigt '+esc(fmt(x.doneAt))+' · noch '+daysLeft(x)+' Tage im Archiv':esc(fmt(x.created))}</span>${x.status==='raw'?'<span class="busy">ordne</span>':''}</div></button>${x.done?'':`<button class="chk" data-done="${esc(x.id)}" aria-label="Erledigt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`}</div>`;
+}
+function render(){
+  const m=$('#main');const q=S.q.trim().toLowerCase();
+  $('#back').hidden=S.view==='home';
+  $('#targetName').textContent=S.target==='auto'?(S.view==='tank'?tankName(S.tank):'Automatisch'):tankName(S.target==='inbox'?null:S.target);
+  if(q){
+    const r=S.ideas.filter(x=>[x.title,x.body,(x.items||[]).join(' '),x.raw].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.created-a.created);
+    m.innerHTML=`<h1>Suche</h1><p class="sub">${r.length} Treffer für „${esc(S.q)}“</p>`+(r.map(x=>ideaCard(x,true)).join('')||'<div class="empty">Nichts gefunden.</div>');return;
+  }
+  if(S.view==='archive'){
+    const list=S.ideas.filter(x=>x.done).sort((a,b)=>b.doneAt-a.doneAt);
+    m.innerHTML=`<h1>Archiv</h1><p class="sub">Erledigte Ideen bleiben ${KEEP} Tage hier und werden danach automatisch gelöscht.</p>`+(list.map(x=>ideaCard(x,true)).join('')||'<div class="empty">Noch nichts erledigt.</div>');
+    return;
+  }
+  if(S.view==='tank'){
+    const list=active().filter(x=>(x.tank||null)===S.tank).sort((a,b)=>b.created-a.created);
+    const t=S.tanks.find(t=>t.id===S.tank);
+    m.innerHTML=`<h1>${esc(tankName(S.tank))}</h1><p class="sub">${list.length} ${list.length===1?'Idee':'Ideen'}${t?` · <button style="text-decoration:underline;color:inherit" id="editTank">Tank bearbeiten</button>`:''}</p>`+
+      (list.map(x=>ideaCard(x,false)).join('')||`<div class="empty">Noch leer. Tipp unten auf das Mikrofon – neue Ideen landen direkt hier.</div>`);
+    return;
+  }
+  const tanks=S.tanks.slice().sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  const recent=active().sort((a,b)=>b.created-a.created).slice(0,3);
+  m.innerHTML=`${S.key?'':`<p class="hint" style="margin:6px 0 16px">Damit deine Ideen automatisch geordnet werden, trag einmal deinen <b>Claude-API-Schlüssel</b> in den Einstellungen ein (Regler-Symbol oben rechts).</p>`}
+  <h1>Deine Tanks</h1><p class="sub">${active().length} ${active().length===1?'offene Idee':'offene Ideen'}</p>
+  <div class="tanks">
+    <button class="tank" data-tank=""><span>${glyph(count(null))}</span><span><b>Eingang</b><small>Alles ohne Ziel</small></span><span class="n">${count(null)}</span></button>
+    ${tanks.map(t=>`<button class="tank" data-tank="${esc(t.id)}"><span>${glyph(count(t.id))}</span><span><b>${esc(t.name)}</b><small>${t.note?esc(t.note):'Tank'}</small></span><span class="n">${count(t.id)}</span></button>`).join('')}
+  </div>
+  <form class="addT" id="addT"><input id="newT" placeholder="Neuer Tank, z. B. Albwerker" maxlength="40"><button class="btn">Anlegen</button></form>
+  ${S.tanks.length?'':`<p class="hint">So geht’s: Tipp auf das <b>Mikrofon</b> und sprich los. Beginnst du mit dem Namen eines Tanks („<b>Albwerker:</b> Video über …“), landet die Idee direkt dort. Mit „<b>neuer Tank</b> Garten“ legst du per Sprache einen Tank an.</p>`}
+  ${recent.length?`<div class="sec">Zuletzt</div>${recent.map(x=>ideaCard(x,true)).join('')}`:''}
+  ${S.ideas.some(x=>x.done)?`<button class="arch" id="toArch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/></svg><span><b>Archiv</b> · ${S.ideas.filter(x=>x.done).length} erledigt</span></button>`:''}`;
+}
+
+/* ---------- Navigation ---------- */
+$('#main').addEventListener('click',e=>{
+  const t=e.target.closest('[data-tank]');if(t){S.view='tank';S.tank=t.dataset.tank||null;S.q='';$('#q').value='';window.scrollTo(0,0);render();return}
+  const dn=e.target.closest('[data-done]');if(dn){markDone(dn.dataset.done);return}
+  if(e.target.closest('#toArch')){S.view='archive';S.q='';window.scrollTo(0,0);render();return}
+  const i=e.target.closest('[data-idea]');if(i){openIdea(i.dataset.idea);return}
+  if(e.target.id==='editTank')openTank(S.tank);
+});
+$('#main').addEventListener('submit',e=>{e.preventDefault();const v=$('#newT').value.trim();if(!v)return;if(!findTank(v))put('tanks',{id:uidGen(),name:v,created:Date.now()});toast('Tank „'+v+'“ angelegt')});
+$('#back').onclick=()=>{S.view='home';S.tank=null;S.q='';$('#q').value='';render()};
+$('#searchBtn').onclick=()=>{const w=$('#searchWrap');w.classList.toggle('on');if(w.classList.contains('on'))$('#q').focus();else{S.q='';$('#q').value='';render()}};
+$('#q').oninput=e=>{S.q=e.target.value;render()};
+
+/* ---------- Blätter ---------- */
+function sheet(html){$('#panel').innerHTML=html;$('#panel').onclick=null;$('#sheet').classList.add('on')}
+function closeSheet(){$('#sheet').classList.remove('on')}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.dataset.close!==undefined)closeSheet()});
+$('#target').onclick=()=>{
+  const opts=[['auto','Automatisch (per Sprache)'],['inbox','Eingang'],...S.tanks.map(t=>[t.id,t.name])];
+  sheet(`<h2>Wohin mit neuen Ideen?</h2>${opts.map(([v,n])=>`<button class="opt ${S.target===v?'sel':''}" data-t="${esc(v)}">${esc(n)}</button>`).join('')}`);
+  $('#panel').onclick=e=>{const b=e.target.closest('[data-t]');if(b){S.target=b.dataset.t;closeSheet();render()}};
+};
+function tankSelect(cur){return `<select id="fTank"><option value="">Eingang</option>${S.tanks.map(t=>`<option value="${esc(t.id)}" ${t.id===cur?'selected':''}>${esc(t.name)}</option>`).join('')}</select>`}
+function openIdea(id,edit){
+  const x=S.ideas.find(i=>i.id===id);if(!x)return;
+  if(edit){
+    sheet(`<h2>Idee bearbeiten</h2><label>Titel</label><textarea id="fTitle" class="grow" rows="1">${esc(x.title)}</textarea><label>Text</label><textarea id="fBody" class="grow" rows="2">${esc(x.body||'')}</textarea><label>Stichpunkte (eine Zeile je Punkt)</label><textarea id="fItems" class="grow" rows="2">${esc((x.items||[]).join('\n'))}</textarea><label>Tank</label>${tankSelect(x.tank)}
+    <div class="pa"><button class="btn" id="fSave">Speichern</button><button class="btn g" id="fBack">Abbrechen</button></div>`);
+    document.querySelectorAll('#panel .grow').forEach(t=>{const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};t.addEventListener('input',fit);requestAnimationFrame(fit)});
+    $('#fSave').onclick=()=>{put('ideas',{...x,title:$('#fTitle').value.replace(/\s+/g,' ').trim()||'Idee',body:$('#fBody').value.trim(),items:$('#fItems').value.split('\n').map(s=>s.trim()).filter(Boolean),tank:$('#fTank').value||null,fixed:true});toast('Gespeichert');openIdea(x.id)};
+    $('#fBack').onclick=()=>openIdea(x.id);
+    return;
+  }
+  const body=(x.body||'').split(/\n{2,}/).filter(s=>s.trim()).map(s=>`<p>${esc(s)}</p>`).join('');
+  sheet(`<div class="rv"><h2 class="rt">${esc(x.title||'Idee')}</h2>
+  <div class="rm"><span class="tag">${esc(tankName(x.tank))}</span><span>${esc(fmt(x.created))}</span>${x.status==='raw'?'<span class="busy">ordne</span>':''}</div>
+  ${body}${x.items?.length?`<ul class="rl">${x.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}
+  ${!body&&!x.items?.length?'<p class="sub">Kein Text.</p>':''}
+  ${x.done?`<p class="sub" style="margin:12px 0 0">Erledigt am ${esc(new Date(x.doneAt).toLocaleDateString('de-DE'))} · wird in ${daysLeft(x)} Tagen gelöscht.</p>`:''}
+  ${x.raw&&x.raw!==x.body?`<details class="od"><summary>Original-Diktat <span class="arw"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary><div class="raw">${esc(x.raw)}</div></details>`:''}</div>
+  <div class="pa">${x.done?'<button class="btn" id="fRestore">Wiederherstellen</button>':'<button class="btn" id="fDone">Erledigt ✓</button>'}<button class="btn g" id="fEdit">Bearbeiten</button><button class="btn g" id="fCopy">Kopieren</button><button class="btn g" id="fRedo">Neu ordnen</button><button class="btn g" id="fDel">Löschen</button></div>`);
+  $('#fDone')&&($('#fDone').onclick=()=>{closeSheet();markDone(x.id)});
+  $('#fRestore')&&($('#fRestore').onclick=()=>{closeSheet();restore(x.id)});
+  $('#fEdit').onclick=()=>openIdea(x.id,true);
+  $('#fCopy').onclick=()=>{const t=[x.title,x.body,...(x.items||[]).map(i=>'- '+i)].filter(Boolean).join('\n');(window.Android?(Android.copy(t)?toast('Kopiert'):toast('Kopieren nicht möglich')):navigator.clipboard?.writeText(t).then(()=>toast('Kopiert'),()=>toast('Kopieren nicht möglich')))};
+  $('#fDel').onclick=()=>{if($('#fDel').dataset.sure){del('ideas',x.id);closeSheet();toast('Gelöscht')}else{$('#fDel').dataset.sure=1;$('#fDel').textContent=x.done?'Endgültig löschen?':'Wirklich löschen?'}};
+  $('#fRedo')&&($('#fRedo').onclick=()=>{closeSheet();const o={...x,status:'raw'};put('ideas',o);tidy(o,true)});
+}
+function openTank(id){
+  const t=S.tanks.find(x=>x.id===id);if(!t)return;
+  sheet(`<h2>Tank bearbeiten</h2><label>Name</label><input id="tName" value="${esc(t.name)}"><label>Kurzbeschreibung</label><input id="tNote" value="${esc(t.note||'')}" placeholder="z. B. Videoideen für den Kanal"><div class="pa"><button class="btn" id="tSave">Speichern</button><button class="btn g" id="tDel">Tank löschen</button></div><p class="sub" style="margin-top:12px">Beim Löschen wandern die Ideen in den Eingang.</p>`);
+  $('#tSave').onclick=()=>{put('tanks',{...t,name:$('#tName').value.trim()||t.name,note:$('#tNote').value.trim()});closeSheet()};
+  $('#tDel').onclick=()=>{if(!$('#tDel').dataset.sure){$('#tDel').dataset.sure=1;$('#tDel').textContent='Wirklich löschen?';return}
+    S.ideas.forEach(i=>{if(i.tank===t.id)i.tank=null});del('tanks',t.id);closeSheet();S.view='home';render()};
+}
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+$('#setBtn').onclick=()=>{
+  sheet(`<h2>Einstellungen</h2>
+  <label>Claude-API-Schlüssel für das automatische Ordnen</label><input id="sPass" type="password" value="${esc(S.key)}" placeholder="sk-ant-…" autocomplete="off" spellcheck="false"><p class="sub" style="margin:6px 0 0">Bleibt nur auf diesem Handy gespeichert.</p>
+  <div class="pa" style="margin-top:8px"><button class="btn g" id="sTest">Verbindung testen</button></div>
+  <div class="sw"><span>Bestätigung vorlesen<br><small class="sub">„Gespeichert in …“</small></span><input type="checkbox" id="sSpeak" ${S.speak?'checked':''}></div>
+  <div class="sw"><span>Spracherkennung</span><small class="sub">${SR?'bereit':'nicht verfügbar – bitte Chrome nutzen'}</small></div>
+  <label>Sicherung</label><div class="pa" style="margin-top:0"><button class="btn g" id="sExport">Exportieren</button><button class="btn g" id="sImport">Importieren</button></div>
+  ${installEvt?'<div class="pa"><button class="btn g" id="sInstall">Als App installieren</button></div>':''}
+  <p class="sub" style="margin-top:14px">Version ${window.Android?esc(Android.version()):VERSION} · Ideen liegen nur auf diesem Handy.</p>
+  <div class="pa"><button class="btn" data-close>Fertig</button></div>`);
+  $('#sPass').onchange=e=>{S.key=e.target.value.trim();saveLocal();render();retryRaw()};
+  $('#sTest').onclick=async()=>{S.key=$('#sPass').value.trim();saveLocal();$('#sTest').textContent='Teste …';
+    try{await api({test:true});$('#sTest').textContent='Verbindung klappt ✓';retryRaw()}catch(e){$('#sTest').textContent=e.message==='passwort'?'Schlüssel ungültig':e.message==='guthaben'?'Kein Guthaben':'Keine Verbindung'}};
+  $('#sSpeak').onchange=e=>{S.speak=e.target.checked;saveLocal()};
+  $('#sExport').onclick=exportData;
+  $('#sImport').onclick=()=>$('#importFile').click();
+  $('#sInstall')&&($('#sInstall').onclick=async()=>{installEvt.prompt();installEvt=null;closeSheet()});
+};
+let tt;function toast(t,undo){const el=$('#toast');el.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Rückgängig';b.onclick=()=>{undo();el.classList.remove('on')};el.appendChild(b)}el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),undo?5000:2400)}
+function markDone(id){const x=S.ideas.find(i=>i.id===id);if(!x)return;put('ideas',{...x,done:true,doneAt:Date.now()});try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}toast('Erledigt – liegt im Archiv',()=>{const c=S.ideas.find(i=>i.id===id);if(c){const o={...c,done:false};delete o.doneAt;put('ideas',o)}})}
+function restore(id){const x=S.ideas.find(i=>i.id===id);if(!x)return;const o={...x,done:false};delete o.doneAt;put('ideas',o);toast('Wiederhergestellt')}
+
+/* ---------- Sicherung ---------- */
+function exportData(){
+  if(window.Android){const d=new Date();const name=`mindtank-sicherung-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+    const ok=Android.saveFile(name,JSON.stringify({app:'mindtank',version:1,exported:Date.now(),tanks:S.tanks,ideas:S.ideas},null,1));toast(ok?'Sicherung im Ordner „Downloads“ gespeichert':'Speichern fehlgeschlagen');return}
+  const data=JSON.stringify({app:'mindtank',version:1,exported:Date.now(),tanks:S.tanks,ideas:S.ideas},null,1);
+  const d=new Date();const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+  a.download=`mindtank-sicherung-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+  document.body.appendChild(a);a.click();a.remove();toast('Sicherung gespeichert (Downloads)');
+}
+$('#importFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());if(!Array.isArray(d.tanks)||!Array.isArray(d.ideas))throw 0;
+    let nt=0,ni=0;const map={};
+    for(const t of d.tanks){if(!t||!t.id||!t.name)continue;const ex=findTank(t.name);if(ex){map[t.id]=ex.id;continue}if(!S.tanks.some(x=>x.id===t.id)){S.tanks.push({id:String(t.id),name:String(t.name),note:String(t.note||''),created:+t.created||Date.now()});nt++}}
+    for(const i of d.ideas){if(!i||!i.id||S.ideas.some(x=>x.id===i.id))continue;
+      S.ideas.push({id:String(i.id),tank:i.tank?(map[i.tank]||String(i.tank)):null,title:String(i.title||'Idee'),body:String(i.body||''),items:Array.isArray(i.items)?i.items.map(String):[],raw:String(i.raw||''),created:+i.created||Date.now(),status:i.status==='raw'?'raw':'ok',fixed:true});ni++}
+    saveLocal();closeSheet();render();toast(`Importiert: ${nt} Tanks, ${ni} Ideen`);retryRaw();
+  }catch(err){toast('Datei konnte nicht gelesen werden')}
+};
+
+/* ---------- Spracherkennung (Google über Chrome) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,want=false,base='',sess='',part='',mode='voice',stopDone=null;
+function liveText(){return [base,sess].filter(Boolean).join(' ')}
+function showLive(){const t=liveText();$('#live').innerHTML=t||part?esc(t)+(part?' <i>'+esc(part)+'</i>':''):'<i>Sprich jetzt …</i>'}
+function srRun(){
+  rec=new SR();rec.lang='de-DE';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+  rec.onresult=e=>{let f='',im='';
+    for(let i=0;i<e.results.length;i++){const r=e.results[i];const t=r[0].transcript.trim();if(!t)continue;
+      if(r.isFinal){if(f&&t.toLowerCase().startsWith(f.toLowerCase()))f=t;else f=f?f+' '+t:t}else im=im?im+' '+t:t}
+    sess=f;part=im;showLive()};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;toast('Mikrofon nicht erlaubt');openRec('type')}else if(e.error==='network'){toast('Spracherkennung braucht Internet')}};
+  rec.onend=()=>{if(sess){base=liveText();sess=''}if(part){base=[base,part].filter(Boolean).join(' ');part=''}
+    if(want){try{rec.start()}catch(e){}}else if(stopDone){const d=stopDone;stopDone=null;d()}};
+  rec.start();
+}
+function openRec(m){
+  mode=m;base='';sess='';part='';$('#rec').classList.add('on');
+  $('#typed').hidden=m!=='type';$('#live').hidden=m==='type';
+  $('#recLbl').innerHTML=m==='type'?'Idee aufschreiben':'<span class="dot"></span> Ich höre zu …';
+  if(m==='type'){$('#typed').value='';setTimeout(()=>$('#typed').focus(),50)}else showLive();
+}
+function closeRec(){$('#rec').classList.remove('on')}
+function srStop(){return new Promise(res=>{if(!rec){res();return}want=false;stopDone=res;try{rec.stop()}catch(e){res()}setTimeout(()=>{if(stopDone){stopDone=null;res()}},1500)})}
+$('#mic').onclick=()=>{
+  try{window.Android?Android.stopSpeak():speechSynthesis.cancel()}catch(e){}
+  if(!SR){openRec('type');toast('Spracherkennung nur in Chrome – nutz das Mikro deiner Tastatur');return}
+  openRec('voice');want=true;try{srRun()}catch(e){want=false;openRec('type')}
+};
+$('#typeBtn').onclick=()=>openRec('type');
+$('#recCancel').onclick=async()=>{if(mode==='voice')await srStop();base='';closeRec()};
+let saving=false;
+$('#recDone').onclick=async()=>{
+  if(saving)return;saving=true;setTimeout(()=>saving=false,4000);
+  if(mode==='voice'){$('#recLbl').textContent='Speichere …';await srStop();if(sess||part){base=[base,sess,part].filter(Boolean).join(' ');sess='';part=''}}
+  const text=(mode==='type'?$('#typed').value:base).trim();closeRec();
+  if(text)handle(text);
+};
+
+/* ---------- Verarbeitung ---------- */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function findTank(n){const k=norm(n);return S.tanks.find(t=>norm(t.name)===k)}
+function route(text){
+  const pre=norm(text).replace(/^(bitte )?((in|ins|fur|zu|zum|zur|an)( den| die| das| dem| der)?( tank| box| ideenbox| projekt)? )?/,'').replace(/^(tank|box|ideenbox|projekt) /,'');
+  for(const t of S.tanks.slice().sort((a,b)=>b.name.length-a.name.length)){const k=norm(t.name);if(k&&(pre===k||pre.startsWith(k+' ')))return t.id}
+}
+function stripLead(text,id){
+  const name=norm(tankName(id));const tok=text.split(/\s+/);const lead=norm(tok.slice(0,8).join(' '));const idx=lead.indexOf(name);
+  if(idx<0)return text;const before=lead.slice(0,idx).trim();const skip=(before?before.split(' ').length:0)+name.split(' ').length;
+  return tok.slice(skip).join(' ').replace(/^[:,.\-–\s]+/,'')||text;
+}
+function collapse(t){const w=t.trim().split(/\s+/);if(w.length>=4&&w.length%2===0){const a=w.slice(0,w.length/2).join(' '),b=w.slice(w.length/2).join(' ');if(a.toLowerCase()===b.toLowerCase())return a}return t.trim()}
+function handle(text){
+  text=collapse(text);
+  if(S.ideas.some(i=>i.raw===text&&Date.now()-i.created<180000)){toast('Schon gespeichert');return}
+  const cmd=text.match(/^\s*(lege?\s+)?(einen\s+)?neue[nrs]?\s+(tank|box|ideenbox|projekt)\s+(an\s+)?(.+?)[.!]?\s*$/i);
+  if(cmd&&cmd[5].split(/\s+/).length<=5){
+    const name=cmd[5].replace(/\s+an$/i,'').replace(/^(namens|mit dem namen)\s+/i,'').trim();
+    const nm=name.charAt(0).toUpperCase()+name.slice(1);
+    if(!findTank(nm))put('tanks',{id:uidGen(),name:nm,created:Date.now()});
+    confirmMsg('Tank '+nm+' angelegt');return;
+  }
+  let tank,fixed=false;const r=route(text);
+  if(r!==undefined){tank=r;fixed=true}
+  else if(S.target!=='auto'){tank=S.target==='inbox'?null:S.target;fixed=true}
+  else if(S.view==='tank')tank=S.tank;
+  else tank=null;
+  const body=r!==undefined?stripLead(text,r):text;
+  const idea={id:uidGen(),tank,title:body.split(/\s+/).slice(0,6).join(' '),body,items:[],raw:text,created:Date.now(),status:S.key?'raw':'ok',fixed};
+  put('ideas',idea);
+  if(S.key)tidy(idea,false);else confirmMsg('Gespeichert in '+tankName(tank));
+}
+async function api(payload){
+  if(!S.key)throw new Error('passwort');
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),40000);
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ctl.signal,
+      headers:{'content-type':'application/json','x-api-key':S.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:payload.test?5:1500,messages:[{role:'user',content:payload.test?'Antworte nur mit OK.':String(payload.prompt).slice(0,15000)}]})});
+    const d=await res.json().catch(()=>({}));
+    if(res.status===401||res.status===403)throw new Error('passwort');
+    if(res.status===400&&/credit|balance/i.test(d?.error?.message||''))throw new Error('guthaben');
+    if(!res.ok)throw new Error('http');
+    return {ok:true,text:(d.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('')};
+  }finally{clearTimeout(to)}
+}
+let tidying=new Set();
+async function tidy(idea,redo){
+  if(tidying.has(idea.id))return;tidying.add(idea.id);
+  const names=S.tanks.map(t=>t.name);
+  const prompt=`Du hilfst, diktierte Ideen sauber aufzuschreiben. Der Text stammt aus einer Spracherkennung (Deutsch) und kann Hörfehler, Füllwörter und Wiederholungen enthalten.
+
+Vorhandene Tanks (Projekte): ${JSON.stringify(names)}
+${idea.fixed?`Der Tank steht bereits fest: "${tankName(idea.tank)}". Gib ihn unverändert zurück.`:'Wähle nur dann einen Tank, wenn der Sprecher ihn ausdrücklich nennt (z. B. "in Albwerker", "für Haustürbäcker", "Projekt X:") – auch bei leichten Hörfehlern im Namen. Sonst null.'}
+
+Diktat: """${idea.raw}"""
+
+Aufgabe:
+- Korrigiere offensichtliche Hörfehler und Rechtschreibung, entferne Füllwörter („äh“, „also“, „genau“) und die Tank-Ansage selbst.
+- Behalte jeden inhaltlichen Gedanken, erfinde nichts dazu.
+- Kurzer, treffender Titel (max. 7 Wörter).
+- Wenn der Inhalt eine Aufzählung, Schritte oder mehrere Punkte enthält: als Stichpunkte in "items", "text" dann leer oder ein kurzer Einleitungssatz. Sonst sauberer Fließtext in "text" und "items" leer.
+
+Antworte NUR mit JSON: {"tank": "exakter Tank-Name oder null", "title": "...", "text": "...", "items": ["..."]}`;
+  let out=null;
+  try{const d=await api({prompt});const m=String(d.text||'').match(/\{[\s\S]*\}/);out=m?JSON.parse(m[0]):null}
+  catch(e){if(e.message==='passwort')toast('API-Schlüssel ungültig – bitte in den Einstellungen prüfen')}
+  tidying.delete(idea.id);
+  const cur=S.ideas.find(i=>i.id===idea.id);if(!cur)return;
+  if(!out||typeof out!=='object'){confirmMsg('Gespeichert in '+tankName(cur.tank)+(navigator.onLine?'':' – wird geordnet, sobald du online bist'));return}
+  let tank=cur.tank;
+  if(!cur.fixed&&out.tank){const t=findTank(String(out.tank));if(t)tank=t.id}
+  const items=Array.isArray(out.items)?out.items.map(String).map(s=>s.trim()).filter(Boolean).slice(0,30):[];
+  put('ideas',{...cur,tank,title:String(out.title||cur.title).slice(0,90),body:String(out.text||'').trim(),items,status:'ok'});
+  confirmMsg((redo?'Neu geordnet in ':'Gespeichert in ')+tankName(tank));
+}
+let quiet=false;
+async function retryRaw(){if(!S.key||!navigator.onLine)return;quiet=true;for(const x of S.ideas.filter(i=>i.status==='raw'))await tidy(x,false);quiet=false}
+window.addEventListener('online',retryRaw);
+function confirmMsg(t){if(quiet)return;toast(t);if(window.Android){try{Android.vibrate(60);if(S.speak)Android.speak(t)}catch(e){}return}try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  if(S.speak&&window.speechSynthesis){try{const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}}
+
+purge();window.mtBack=()=>{
+  if($('#rec').classList.contains('on')){$('#recCancel').click();return true}
+  if($('#sheet').classList.contains('on')){closeSheet();return true}
+  if($('#searchWrap').classList.contains('on')){$('#searchBtn').click();return true}
+  if(S.view!=='home'){$('#back').click();return true}
+  return false};
+render();setTimeout(retryRaw,1500);
+
+/* ---------- Offline & automatische Updates ---------- */
+if('serviceWorker' in navigator&&!window.Android){
+  navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{})}).catch(()=>{});
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;if(!$('#rec').classList.contains('on')&&!$('#sheet').classList.contains('on'))location.reload()});
+}
+}
+</script>
+</body>
+</html>

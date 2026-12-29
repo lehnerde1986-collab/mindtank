@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+
+def runNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+
+android {
+  namespace 'de.lehner.mindtank'
+  compileSdk 35
+  defaultConfig {
+    applicationId 'de.lehner.mindtank'
+    minSdk 29
+    targetSdk 35
+    versionCode runNo
+    versionName "1.${runNo}"
+  }
+  signingConfigs {
+    release {
+      storeFile file(System.getenv("KS_PATH") ?: "release.jks")
+      storePassword System.getenv("KS_PASS")
+      keyAlias "mindtank"
+      keyPassword System.getenv("KS_PASS")
+    }
+  }
+  buildTypes {
+    release { minifyEnabled false; signingConfig signingConfigs.release }
+  }
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+  buildFeatures { buildConfig true }
+}
+
+dependencies {
+  implementation 'androidx.webkit:webkit:1.12.1'
+  implementation 'androidx.core:core:1.13.1'
+}
