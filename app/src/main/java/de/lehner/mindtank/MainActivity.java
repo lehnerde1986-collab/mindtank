@@ -66,6 +66,11 @@ public class MainActivity extends Activity {
   private static final int FILE_REQ = 12;
   private static final String REPO = "lehnerde1986-collab/mindtank";
 
+  private static java.lang.ref.WeakReference<MainActivity> offen = new java.lang.ref.WeakReference<>(null);
+  static void neuerEingang() { MainActivity a = offen.get(); if (a != null) a.ui.post(a::eingangHolen); }
+  private void eingangHolen() { if (web != null) web.evaluateJavascript("window.mtEingang&&window.mtEingang()", null); }
+  @Override protected void onResume() { super.onResume(); offen = new java.lang.ref.WeakReference<>(this); eingangHolen(); }
+
   private WebView web;
   private FrameLayout root;
   private final Handler ui = new Handler(Looper.getMainLooper());
@@ -119,6 +124,7 @@ public class MainActivity extends Activity {
 
     final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
         .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+        .addPathHandler("/bilder/", new WebViewAssetLoader.InternalStoragePathHandler(this, Eingang.bilder(this)))
         .build();
     web.setWebViewClient(new WebViewClient() {
       @Override
@@ -194,6 +200,26 @@ public class MainActivity extends Activity {
         }
         return true;
       } catch (Exception e) { return false; }
+    }
+    @JavascriptInterface public String eingang() { return Eingang.wartend(MainActivity.this); }
+    @JavascriptInterface public void eingangFertig(String datei) {
+      if (datei != null && datei.matches("[a-zA-Z0-9-]+\\.json")) new File(Eingang.ordner(MainActivity.this, "eingang"), datei).delete();
+    }
+    @JavascriptInterface public void tanks(String json) {
+      try { Eingang.schreib(new File(getFilesDir(), "tanks.json"), json); } catch (Exception ignored) { }
+    }
+    @JavascriptInterface public void offen(String json) {
+      try { Eingang.schreib(new File(getFilesDir(), "offen.json"), json); } catch (Exception ignored) { }
+    }
+    /** Räumt Bilder weg, die zu keiner Idee mehr gehören. Frische bleiben, falls die Idee noch unterwegs ist. */
+    @JavascriptInterface public void bilderBehalten(String json) {
+      try {
+        JSONArray a = new JSONArray(json);
+        java.util.HashSet<String> da = new java.util.HashSet<>();
+        for (int i = 0; i < a.length(); i++) da.add(a.getString(i));
+        File[] l = Eingang.bilder(MainActivity.this).listFiles();
+        if (l != null) for (File f : l) if (!da.contains(f.getName()) && System.currentTimeMillis() - f.lastModified() > 86400000L) f.delete();
+      } catch (Exception ignored) { }
     }
     @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
   }
